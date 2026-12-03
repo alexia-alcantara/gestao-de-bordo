@@ -26,7 +26,7 @@ O técnico registra a retirada do carro, a chegada e a saída de casa (com foto 
 ## Estrutura
 
 ```
-diario-de-bordo/
+gestao-de-bordo/
 ├── api/                 # Back-end em Spring Boot
 ├── app/                 # App mobile em Flutter
 └── docker-compose.yml   # Postgres, MinIO e API
