@@ -1,0 +1,71 @@
+### Cadastrar veículo
+POST http://localhost:8080/veiculos
+Content-Type: application/json
+
+{
+  "placa": "SPF7H23",
+  "modelo": "Corolla Flex",
+  "kmAtual": 48750
+}
+
+### Cadastrar outro veículo (placa no formato antigo, com hífen)
+POST http://localhost:8080/veiculos
+Content-Type: application/json
+
+{
+  "placa": "brq-3021",
+  "modelo": "Compass Flex",
+  "kmAtual": 62310
+}
+
+### Listar veículos
+GET http://localhost:8080/veiculos
+
+### Buscar veículo por id
+GET http://localhost:8080/veiculos/1
+
+### Atualizar veículo
+PUT http://localhost:8080/veiculos/1
+Content-Type: application/json
+
+{
+  "placa": "SPF7H23",
+  "modelo": "Corolla Flex",
+  "kmAtual": 48820
+}
+
+### Erro: km menor que o atual (409)
+PUT http://localhost:8080/veiculos/1
+Content-Type: application/json
+
+{
+  "placa": "SPF7H23",
+  "modelo": "Corolla Flex",
+  "kmAtual": 100
+}
+
+### Erro: placa repetida (409)
+POST http://localhost:8080/veiculos
+Content-Type: application/json
+
+{
+  "placa": "SPF7H23",
+  "modelo": "Outro carro",
+  "kmAtual": 0
+}
+
+### Erro: campos inválidos (400)
+POST http://localhost:8080/veiculos
+Content-Type: application/json
+
+{
+  "placa": "12345",
+  "modelo": "",
+  "kmAtual": -10
+}
+
+### Erro: veículo não encontrado (404)
+GET http://localhost:8080/veiculos/999
+
+### Excluir veículo
+DELETE http://localhost:8080/veiculos/2
