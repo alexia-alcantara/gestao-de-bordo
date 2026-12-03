@@ -1,0 +1,8 @@
+CREATE TABLE usuario (
+    id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nome       VARCHAR(120) NOT NULL,
+    email      VARCHAR(160) NOT NULL UNIQUE,
+    perfil     VARCHAR(20)  NOT NULL CHECK (perfil IN ('TECNICO', 'GESTOR')),
+    ativo      BOOLEAN      NOT NULL DEFAULT TRUE,
+    criado_em  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);

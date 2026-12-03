@@ -1,0 +1,8 @@
+CREATE TABLE veiculo (
+    id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    placa      VARCHAR(7)  NOT NULL UNIQUE,
+    modelo     VARCHAR(80) NOT NULL,
+    km_atual   INTEGER     NOT NULL DEFAULT 0 CHECK (km_atual >= 0),
+    status     VARCHAR(20) NOT NULL DEFAULT 'DISPONIVEL' CHECK (status IN ('DISPONIVEL', 'EM_USO', 'MANUTENCAO')),
+    criado_em  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
