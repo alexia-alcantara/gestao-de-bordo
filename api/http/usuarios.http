@@ -1,0 +1,64 @@
+### Cadastrar gestor
+POST http://localhost:8080/usuarios
+Content-Type: application/json
+
+{
+  "nome": "Ana Paula",
+  "email": "Ana.Paula@empresa.com",
+  "perfil": "GESTOR"
+}
+
+### Cadastrar técnico
+POST http://localhost:8080/usuarios
+Content-Type: application/json
+
+{
+  "nome": "Carlos Souza",
+  "email": "carlos.souza@empresa.com",
+  "perfil": "TECNICO"
+}
+
+### Listar usuários
+GET http://localhost:8080/usuarios
+
+### Buscar usuário por id
+GET http://localhost:8080/usuarios/1
+
+### Atualizar usuário
+PUT http://localhost:8080/usuarios/2
+Content-Type: application/json
+
+{
+  "nome": "Carlos Henrique Souza",
+  "email": "carlos.souza@empresa.com",
+  "perfil": "TECNICO"
+}
+
+### Erro: e-mail repetido (409)
+POST http://localhost:8080/usuarios
+Content-Type: application/json
+
+{
+  "nome": "Outra Ana",
+  "email": "ana.paula@empresa.com",
+  "perfil": "TECNICO"
+}
+
+### Erro: campos inválidos (400)
+POST http://localhost:8080/usuarios
+Content-Type: application/json
+
+{
+  "nome": "",
+  "email": "email-invalido",
+  "perfil": null
+}
+
+### Erro: usuário não encontrado (404)
+GET http://localhost:8080/usuarios/999
+
+### Desativar usuário
+DELETE http://localhost:8080/usuarios/2
+
+### Conferir que continua no banco, com ativo = false
+GET http://localhost:8080/usuarios/2
