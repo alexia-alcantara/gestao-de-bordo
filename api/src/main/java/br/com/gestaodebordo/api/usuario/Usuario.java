@@ -24,16 +24,20 @@ public class Usuario {
     @Column(nullable = false)
     private Boolean ativo;
 
+    @Column(name = "senha_hash", nullable = false, length = 100)
+    private String senhaHash;
+
     @Column(name = "criado_em", nullable = false, updatable = false)
     private OffsetDateTime criadoEm;
 
     protected Usuario() {
     }
 
-    public Usuario(String nome, String email, PerfilUsuario perfil) {
+    public Usuario(String nome, String email, PerfilUsuario perfil, String senhaHash) {
         this.nome = nome;
         this.email = email;
         this.perfil = perfil;
+        this.senhaHash = senhaHash;
         this.ativo = true;
     }
 

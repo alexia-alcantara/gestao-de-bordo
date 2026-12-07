@@ -2,8 +2,10 @@ package br.com.gestaodebordo.api.usuario;
 
 import br.com.gestaodebordo.api.compartilhado.erro.RecursoNaoEncontradoException;
 import br.com.gestaodebordo.api.compartilhado.erro.RegraDeNegocioException;
+import br.com.gestaodebordo.api.usuario.dto.NovoUsuarioRequest;
 import br.com.gestaodebordo.api.usuario.dto.UsuarioRequest;
 import br.com.gestaodebordo.api.usuario.dto.UsuarioResponse;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,9 +15,11 @@ import java.util.List;
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UsuarioService(UsuarioRepository usuarioRepository) {
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional(readOnly = true)
@@ -31,14 +35,15 @@ public class UsuarioService {
     }
 
     @Transactional
-    public UsuarioResponse cadastrar(UsuarioRequest request) {
+    public UsuarioResponse cadastrar(NovoUsuarioRequest request) {
         String email = request.emailNormalizado();
 
         if (usuarioRepository.existsByEmail(email)) {
             throw new RegraDeNegocioException("Já existe um usuário com o e-mail " + email);
         }
 
-        Usuario usuario = new Usuario(request.nome(), email, request.perfil());
+        String senhaHash = passwordEncoder.encode(request.senha());
+        Usuario usuario = new Usuario(request.nome(), email, request.perfil(), senhaHash);
         return UsuarioResponse.de(usuarioRepository.save(usuario));
     }
 

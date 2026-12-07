@@ -1,5 +1,6 @@
 package br.com.gestaodebordo.api.usuario;
 
+import br.com.gestaodebordo.api.usuario.dto.NovoUsuarioRequest;
 import br.com.gestaodebordo.api.usuario.dto.UsuarioRequest;
 import br.com.gestaodebordo.api.usuario.dto.UsuarioResponse;
 import jakarta.validation.Valid;
@@ -30,7 +31,7 @@ public class UsuarioController {
     }
 
     @PostMapping
-    public ResponseEntity<UsuarioResponse> cadastrar(@RequestBody @Valid UsuarioRequest request) {
+    public ResponseEntity<UsuarioResponse> cadastrar(@RequestBody @Valid NovoUsuarioRequest request) {
         UsuarioResponse usuario = usuarioService.cadastrar(request);
         return ResponseEntity.created(URI.create("/usuarios/" + usuario.id())).body(usuario);
     }
