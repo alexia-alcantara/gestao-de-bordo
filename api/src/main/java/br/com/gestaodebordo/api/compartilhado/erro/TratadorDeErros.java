@@ -31,6 +31,11 @@ public class TratadorDeErros {
         return ResponseEntity.badRequest().body(resposta);
     }
 
+    @ExceptionHandler(CredenciaisInvalidasException.class)
+    public ResponseEntity<ErroResponse> tratarCredenciaisInvalidas(CredenciaisInvalidasException erro) {
+        return responder(HttpStatus.UNAUTHORIZED, erro.getMessage());
+    }
+
     private ResponseEntity<ErroResponse> responder(HttpStatus status, String mensagem) {
         return ResponseEntity.status(status).body(ErroResponse.de(status.value(), mensagem));
     }

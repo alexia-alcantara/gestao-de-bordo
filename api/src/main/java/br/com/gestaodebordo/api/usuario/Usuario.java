@@ -79,4 +79,8 @@ public class Usuario {
     public OffsetDateTime getCriadoEm() {
         return criadoEm;
     }
+
+    public String getSenhaHash() {
+        return senhaHash;
+    }
 }
