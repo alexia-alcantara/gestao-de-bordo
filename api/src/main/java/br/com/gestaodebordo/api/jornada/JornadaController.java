@@ -1,0 +1,56 @@
+package br.com.gestaodebordo.api.jornada;
+
+import br.com.gestaodebordo.api.jornada.dto.DevolucaoRequest;
+import br.com.gestaodebordo.api.jornada.dto.JornadaResponse;
+import br.com.gestaodebordo.api.jornada.dto.RegistroRequest;
+import br.com.gestaodebordo.api.jornada.dto.RetiradaRequest;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.net.URI;
+
+@RestController
+@RequestMapping("/jornadas")
+public class JornadaController {
+
+    private final JornadaService jornadaService;
+
+    public JornadaController(JornadaService jornadaService) {
+        this.jornadaService = jornadaService;
+    }
+
+    @PostMapping("/retirada")
+    public ResponseEntity<JornadaResponse> retirar(@AuthenticationPrincipal Jwt token,
+                                                   @RequestBody @Valid RetiradaRequest request) {
+        JornadaResponse jornada = jornadaService.retirar(usuarioLogado(token), request);
+        return ResponseEntity.created(URI.create("/jornadas/" + jornada.id())).body(jornada);
+    }
+
+    @GetMapping("/atual")
+    public JornadaResponse buscarAtual(@AuthenticationPrincipal Jwt token) {
+        return jornadaService.buscarAtual(usuarioLogado(token));
+    }
+
+    @PostMapping("/atual/registros")
+    public JornadaResponse registrar(@AuthenticationPrincipal Jwt token,
+                                     @RequestBody @Valid RegistroRequest request) {
+        return jornadaService.registrar(usuarioLogado(token), request);
+    }
+
+    @PostMapping("/atual/devolucao")
+    public JornadaResponse devolver(@AuthenticationPrincipal Jwt token,
+                                    @RequestBody @Valid DevolucaoRequest request) {
+        return jornadaService.devolver(usuarioLogado(token), request);
+    }
+
+    private Long usuarioLogado(Jwt token) {
+        return Long.valueOf(token.getSubject());
+    }
+}

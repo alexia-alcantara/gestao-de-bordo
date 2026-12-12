@@ -61,6 +61,24 @@ public class Veiculo {
         return status == StatusVeiculo.EM_USO;
     }
 
+    public boolean estaDisponivel() {
+        return status == StatusVeiculo.DISPONIVEL;
+    }
+
+    public void iniciarUso(Integer km) {
+        this.kmAtual = km;
+        this.status = StatusVeiculo.EM_USO;
+    }
+
+    public void registrarKm(Integer km) {
+        this.kmAtual = km;
+    }
+
+    public void liberar(Integer km) {
+        this.kmAtual = km;
+        this.status = StatusVeiculo.DISPONIVEL;
+    }
+
     public Long getId() {
         return id;
     }
