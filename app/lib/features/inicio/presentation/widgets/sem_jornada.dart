@@ -10,7 +10,7 @@ class SemJornada extends StatelessWidget {
     final cores = Theme.of(context).colorScheme;
     final textos = Theme.of(context).textTheme;
 
-    return Card.outlined(
+    return Card(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -29,7 +29,6 @@ class SemJornada extends StatelessWidget {
               onPressed: aoRetirar,
               icon: const Icon(Icons.key_outlined),
               label: const Text('Retirar veículo'),
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
             ),
           ],
         ),

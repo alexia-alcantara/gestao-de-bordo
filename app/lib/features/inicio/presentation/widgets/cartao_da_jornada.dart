@@ -110,10 +110,8 @@ class _BotaoDeRegistro extends StatelessWidget {
       TipoRegistro.retirada => (Icons.key_outlined, 'Retirar veículo'),
     };
 
-    const estilo = ButtonStyle(minimumSize: WidgetStatePropertyAll(Size.fromHeight(52)));
-
     return tipo == TipoRegistro.devolucao
-        ? FilledButton.tonalIcon(onPressed: aoPressionar, icon: Icon(icone), label: Text(texto), style: estilo)
-        : OutlinedButton.icon(onPressed: aoPressionar, icon: Icon(icone), label: Text(texto), style: estilo);
+        ? FilledButton.tonalIcon(onPressed: aoPressionar, icon: Icon(icone), label: Text(texto))
+        : OutlinedButton.icon(onPressed: aoPressionar, icon: Icon(icone), label: Text(texto));
   }
 }

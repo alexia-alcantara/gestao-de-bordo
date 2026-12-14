@@ -102,7 +102,6 @@ class _LoginViewState extends State<_LoginView> {
                           decoration: const InputDecoration(
                             labelText: 'E-mail',
                             prefixIcon: Icon(Icons.mail_outline),
-                            border: OutlineInputBorder(),
                           ),
                           validator: (valor) =>
                               (valor == null || valor.trim().isEmpty) ? 'Informe o e-mail' : null,
@@ -116,7 +115,6 @@ class _LoginViewState extends State<_LoginView> {
                           decoration: const InputDecoration(
                             labelText: 'Senha',
                             prefixIcon: Icon(Icons.lock_outline),
-                            border: OutlineInputBorder(),
                           ),
                           validator: (valor) => (valor == null || valor.isEmpty) ? 'Informe a senha' : null,
                           onFieldSubmitted: (_) => _entrar(),
@@ -124,7 +122,6 @@ class _LoginViewState extends State<_LoginView> {
                         const SizedBox(height: 24),
                         FilledButton(
                           onPressed: carregando ? null : _entrar,
-                          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
                           child: carregando
                               ? const SizedBox.square(
                                   dimension: 22,

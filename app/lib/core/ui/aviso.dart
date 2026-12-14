@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'tema.dart';
+
 enum TipoAviso {
-  sucesso(Icons.check_circle_outline, Color(0xFF2E7D32)),
-  erro(Icons.error_outline, Color(0xFFC62828)),
-  informacao(Icons.info_outline, Color(0xFF1565C0));
+  sucesso(Icons.check_circle_outline, CoresDoApp.sucesso),
+  erro(Icons.error_outline, CoresDoApp.erro),
+  informacao(Icons.info_outline, CoresDoApp.primaria);
 
   const TipoAviso(this.icone, this.cor);
 

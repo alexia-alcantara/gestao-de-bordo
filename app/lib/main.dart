@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'core/api/api_client.dart';
 import 'core/armazenamento/token_storage.dart';
+import 'core/ui/tema.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/presentation/login_page.dart';
 import 'features/inicio/presentation/inicio_page.dart';
@@ -77,9 +78,7 @@ class _GestaoDeBordoAppState extends State<GestaoDeBordoApp> {
         title: 'Diário de Bordo',
         navigatorKey: _navegador,
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0B4DA2)),
-        ),
+        theme: TemaDoApp.claro,
         home: widget.estaLogado ? const InicioPage() : const LoginPage(),
       ),
     );
