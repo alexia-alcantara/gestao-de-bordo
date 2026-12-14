@@ -26,12 +26,12 @@ enum TipoRegistro {
   bool get exigeFotoELocalizacao => this == chegadaCasa || this == saidaCasa;
 
   Set<TipoRegistro> get proximosPermitidos => switch (this) {
-        retirada => {chegadaCasa, chegadaEmpresa, devolucao},
-        chegadaCasa => {saidaCasa},
-        saidaCasa => {chegadaCasa, chegadaEmpresa},
-        chegadaEmpresa => {devolucao},
-        devolucao => {},
-      };
+    retirada => {chegadaCasa, chegadaEmpresa, devolucao},
+    chegadaCasa => {saidaCasa},
+    saidaCasa => {chegadaCasa, chegadaEmpresa},
+    chegadaEmpresa => {devolucao},
+    devolucao => {},
+  };
 }
 
 class Registro {
@@ -45,13 +45,13 @@ class Registro {
   });
 
   factory Registro.daApi(Map<String, dynamic> json) => Registro(
-        tipo: TipoRegistro.daApi(json['tipo'] as String),
-        km: json['km'] as int,
-        latitude: (json['latitude'] as num?)?.toDouble(),
-        longitude: (json['longitude'] as num?)?.toDouble(),
-        fotoUrl: json['fotoUrl'] as String?,
-        registradoEm: DateTime.parse(json['registradoEm'] as String),
-      );
+    tipo: TipoRegistro.daApi(json['tipo'] as String),
+    km: json['km'] as int,
+    latitude: (json['latitude'] as num?)?.toDouble(),
+    longitude: (json['longitude'] as num?)?.toDouble(),
+    fotoUrl: json['fotoUrl'] as String?,
+    registradoEm: DateTime.parse(json['registradoEm'] as String),
+  );
 
   final TipoRegistro tipo;
   final int km;
@@ -76,19 +76,17 @@ class Jornada {
   });
 
   factory Jornada.daApi(Map<String, dynamic> json) => Jornada(
-        id: json['id'] as int,
-        motorista: json['motorista'] as String,
-        placa: json['placa'] as String,
-        modelo: json['modelo'] as String,
-        objetivo: json['objetivo'] as String,
-        status: StatusJornada.daApi(json['status'] as String),
-        iniciadaEm: DateTime.parse(json['iniciadaEm'] as String),
-        encerradaEm: json['encerradaEm'] == null ? null : DateTime.parse(json['encerradaEm'] as String),
-        ocorrencia: json['ocorrencia'] as String?,
-        registros: (json['registros'] as List)
-            .map((registro) => Registro.daApi(registro as Map<String, dynamic>))
-            .toList(),
-      );
+    id: json['id'] as int,
+    motorista: json['motorista'] as String,
+    placa: json['placa'] as String,
+    modelo: json['modelo'] as String,
+    objetivo: json['objetivo'] as String,
+    status: StatusJornada.daApi(json['status'] as String),
+    iniciadaEm: DateTime.parse(json['iniciadaEm'] as String),
+    encerradaEm: json['encerradaEm'] == null ? null : DateTime.parse(json['encerradaEm'] as String),
+    ocorrencia: json['ocorrencia'] as String?,
+    registros: (json['registros'] as List).map((registro) => Registro.daApi(registro as Map<String, dynamic>)).toList(),
+  );
 
   final int id;
   final String motorista;

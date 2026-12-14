@@ -35,9 +35,7 @@ class JornadaRepository {
   Future<List<Veiculo>> listarVeiculos() async {
     final resposta = await _dio.get<List<dynamic>>('/veiculos');
 
-    return resposta.data!
-        .map((veiculo) => Veiculo.daApi(veiculo as Map<String, dynamic>))
-        .toList();
+    return resposta.data!.map((veiculo) => Veiculo.daApi(veiculo as Map<String, dynamic>)).toList();
   }
 
   Future<Jornada> retirar({
@@ -48,12 +46,7 @@ class JornadaRepository {
   }) async {
     final resposta = await _dio.post<Map<String, dynamic>>(
       '/jornadas/retirada',
-      data: {
-        'veiculoId': veiculoId,
-        'objetivo': objetivo,
-        'km': km,
-        'termoAceito': termoAceito,
-      },
+      data: {'veiculoId': veiculoId, 'objetivo': objetivo, 'km': km, 'termoAceito': termoAceito},
     );
 
     return Jornada.daApi(resposta.data!);

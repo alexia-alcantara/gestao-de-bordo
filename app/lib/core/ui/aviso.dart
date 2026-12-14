@@ -18,11 +18,9 @@ enum TipoAviso {
 abstract final class Aviso {
   static OverlayEntry? _atual;
 
-  static void sucesso(BuildContext context, String mensagem) =>
-      mostrar(context, mensagem, tipo: TipoAviso.sucesso);
+  static void sucesso(BuildContext context, String mensagem) => mostrar(context, mensagem, tipo: TipoAviso.sucesso);
 
-  static void erro(BuildContext context, String mensagem) =>
-      mostrar(context, mensagem, tipo: TipoAviso.erro);
+  static void erro(BuildContext context, String mensagem) => mostrar(context, mensagem, tipo: TipoAviso.erro);
 
   static void informacao(BuildContext context, String mensagem) =>
       mostrar(context, mensagem, tipo: TipoAviso.informacao);

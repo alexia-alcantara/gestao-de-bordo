@@ -29,20 +29,14 @@ class CartaoDaJornada extends StatelessWidget {
                     Icon(Icons.directions_car_filled, color: cores.onPrimaryContainer),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Text(
-                        jornada.modelo,
-                        style: textos.titleLarge?.copyWith(color: cores.onPrimaryContainer),
-                      ),
+                      child: Text(jornada.modelo, style: textos.titleLarge?.copyWith(color: cores.onPrimaryContainer)),
                     ),
                     Chip(label: Text(jornada.placa)),
                   ],
                 ),
                 const SizedBox(height: 16),
                 _Informacao(icone: Icons.flag_outlined, texto: jornada.objetivo),
-                _Informacao(
-                  icone: Icons.schedule,
-                  texto: 'Retirado às ${_horario(jornada.iniciadaEm)}',
-                ),
+                _Informacao(icone: Icons.schedule, texto: 'Retirado às ${_horario(jornada.iniciadaEm)}'),
                 _Informacao(icone: Icons.speed, texto: '${jornada.kmAtual} km'),
                 _Informacao(
                   icone: Icons.history,
@@ -87,7 +81,9 @@ class _Informacao extends StatelessWidget {
         children: [
           Icon(icone, size: 18, color: cor),
           const SizedBox(width: 8),
-          Expanded(child: Text(texto, style: TextStyle(color: cor))),
+          Expanded(
+            child: Text(texto, style: TextStyle(color: cor)),
+          ),
         ],
       ),
     );

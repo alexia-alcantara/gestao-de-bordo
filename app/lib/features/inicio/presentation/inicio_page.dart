@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/ui/aviso.dart';
+import '../../../core/ui/erro_ao_carregar.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/presentation/login_page.dart';
 import '../../jornada/data/jornada.dart';
 import '../../jornada/data/jornada_repository.dart';
+import '../../jornada/presentation/retirada_page.dart';
 import '../cubit/inicio_cubit.dart';
 import '../cubit/inicio_state.dart';
 import 'widgets/cartao_da_jornada.dart';
@@ -19,10 +21,7 @@ class InicioPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => InicioCubit(
-        context.read<AuthRepository>(),
-        context.read<JornadaRepository>(),
-      )..carregar(),
+      create: (context) => InicioCubit(context.read<AuthRepository>(), context.read<JornadaRepository>())..carregar(),
       child: const _InicioView(),
     );
   }
@@ -38,8 +37,12 @@ class _InicioView extends StatelessWidget {
     Navigator.of(context).pushAndRemoveUntil(LoginPage.rota(), (_) => false);
   }
 
-  void _retirar(BuildContext context) {
-    Aviso.informacao(context, 'A tela de retirada vem na próxima etapa');
+  Future<void> _retirar(BuildContext context) async {
+    final retirou = await Navigator.of(context).push(RetiradaPage.rota());
+
+    if (retirou == true && context.mounted) {
+      context.read<InicioCubit>().carregar();
+    }
   }
 
   void _registrar(BuildContext context, TipoRegistro tipo) {
@@ -51,82 +54,40 @@ class _InicioView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Diário de Bordo'),
-        actions: [
-          IconButton(
-            tooltip: 'Sair',
-            icon: const Icon(Icons.logout),
-            onPressed: () => _sair(context),
-          ),
-        ],
+        actions: [IconButton(tooltip: 'Sair', icon: const Icon(Icons.logout), onPressed: () => _sair(context))],
       ),
       body: BlocBuilder<InicioCubit, InicioState>(
         builder: (context, estado) => switch (estado) {
           InicioCarregando() => const Center(child: CircularProgressIndicator()),
-          InicioErro(:final mensagem) => _ErroAoCarregar(
-              mensagem: mensagem,
-              aoTentarNovamente: context.read<InicioCubit>().carregar,
-            ),
+          InicioErro(:final mensagem) => ErroAoCarregar(
+            mensagem: mensagem,
+            aoTentarNovamente: context.read<InicioCubit>().carregar,
+          ),
           InicioCarregado(:final nomeDoUsuario, :final jornada) => RefreshIndicator(
-              onRefresh: context.read<InicioCubit>().carregar,
-              child: ListView(
-                padding: const EdgeInsets.all(24),
-                children: [
-                  Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 480),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            'Olá, $nomeDoUsuario!',
-                            style: Theme.of(context).textTheme.headlineSmall,
-                          ),
-                          const SizedBox(height: 24),
-                          if (jornada == null)
-                            SemJornada(aoRetirar: () => _retirar(context))
-                          else
-                            CartaoDaJornada(
-                              jornada: jornada,
-                              aoRegistrar: (tipo) => _registrar(context, tipo),
-                            ),
-                        ],
-                      ),
+            onRefresh: context.read<InicioCubit>().carregar,
+            child: ListView(
+              padding: const EdgeInsets.all(24),
+              children: [
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 480),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text('Olá, $nomeDoUsuario!', style: Theme.of(context).textTheme.headlineSmall),
+                        const SizedBox(height: 24),
+                        if (jornada == null)
+                          SemJornada(aoRetirar: () => _retirar(context))
+                        else
+                          CartaoDaJornada(jornada: jornada, aoRegistrar: (tipo) => _registrar(context, tipo)),
+                      ],
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
+          ),
         },
-      ),
-    );
-  }
-}
-
-class _ErroAoCarregar extends StatelessWidget {
-  const _ErroAoCarregar({required this.mensagem, required this.aoTentarNovamente});
-
-  final String mensagem;
-  final VoidCallback aoTentarNovamente;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.cloud_off_outlined, size: 56, color: Theme.of(context).colorScheme.error),
-            const SizedBox(height: 12),
-            Text(mensagem, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            OutlinedButton.icon(
-              onPressed: aoTentarNovamente,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Tentar novamente'),
-            ),
-          ],
-        ),
       ),
     );
   }

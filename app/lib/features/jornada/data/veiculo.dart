@@ -20,12 +20,12 @@ class Veiculo {
   });
 
   factory Veiculo.daApi(Map<String, dynamic> json) => Veiculo(
-        id: json['id'] as int,
-        placa: json['placa'] as String,
-        modelo: json['modelo'] as String,
-        kmAtual: json['kmAtual'] as int,
-        status: StatusVeiculo.daApi(json['status'] as String),
-      );
+    id: json['id'] as int,
+    placa: json['placa'] as String,
+    modelo: json['modelo'] as String,
+    kmAtual: json['kmAtual'] as int,
+    status: StatusVeiculo.daApi(json['status'] as String),
+  );
 
   final int id;
   final String placa;
