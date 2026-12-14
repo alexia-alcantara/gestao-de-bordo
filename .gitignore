@@ -23,7 +23,7 @@ app/android/local.properties
 *.env.local
 
 # Docker volumes locais
-data/
+/data/
 
 # Sistema
 .DS_Store
