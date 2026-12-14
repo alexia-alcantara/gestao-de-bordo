@@ -5,6 +5,7 @@ import br.com.gestaodebordo.api.jornada.StatusJornada;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.function.Function;
 
 public record JornadaResponse(
         Long id,
@@ -20,7 +21,7 @@ public record JornadaResponse(
         List<RegistroResponse> registros
 ) {
 
-    public static JornadaResponse de(Jornada jornada) {
+    public static JornadaResponse de(Jornada jornada, Function<String, String> linkDaFoto) {
         return new JornadaResponse(
                 jornada.getId(),
                 jornada.getUsuario().getNome(),
@@ -32,7 +33,9 @@ public record JornadaResponse(
                 jornada.getIniciadaEm(),
                 jornada.getEncerradaEm(),
                 jornada.getOcorrencia(),
-                jornada.getRegistros().stream().map(RegistroResponse::de).toList()
+                jornada.getRegistros().stream()
+                        .map(registro -> RegistroResponse.de(registro, linkDaFoto))
+                        .toList()
         );
     }
 }

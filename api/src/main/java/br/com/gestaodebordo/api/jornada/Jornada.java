@@ -74,8 +74,8 @@ public class Jornada {
         this.status = StatusJornada.ABERTA;
     }
 
-    public void registrar(TipoRegistro tipo, Integer km, BigDecimal latitude, BigDecimal longitude) {
-        registros.add(new Registro(this, tipo, km, latitude, longitude));
+    public void registrar(TipoRegistro tipo, Integer km, BigDecimal latitude, BigDecimal longitude, String fotoChave) {
+        registros.add(new Registro(this, tipo, km, latitude, longitude, fotoChave));
     }
 
     public void encerrar(String ocorrencia) {

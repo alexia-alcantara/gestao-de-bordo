@@ -1,0 +1,1 @@
+ALTER TABLE registro ADD COLUMN foto_chave VARCHAR(255);

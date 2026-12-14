@@ -1,5 +1,6 @@
 package br.com.gestaodebordo.api.jornada;
 
+import br.com.gestaodebordo.api.compartilhado.armazenamento.ArmazenamentoDeFotos;
 import br.com.gestaodebordo.api.compartilhado.erro.RecursoNaoEncontradoException;
 import br.com.gestaodebordo.api.compartilhado.erro.RegraDeNegocioException;
 import br.com.gestaodebordo.api.jornada.dto.DevolucaoRequest;
@@ -19,13 +20,16 @@ public class JornadaService {
     private final JornadaRepository jornadaRepository;
     private final UsuarioRepository usuarioRepository;
     private final VeiculoRepository veiculoRepository;
+    private final ArmazenamentoDeFotos armazenamentoDeFotos;
 
     public JornadaService(JornadaRepository jornadaRepository,
                           UsuarioRepository usuarioRepository,
-                          VeiculoRepository veiculoRepository) {
+                          VeiculoRepository veiculoRepository,
+                          ArmazenamentoDeFotos armazenamentoDeFotos) {
         this.jornadaRepository = jornadaRepository;
         this.usuarioRepository = usuarioRepository;
         this.veiculoRepository = veiculoRepository;
+        this.armazenamentoDeFotos = armazenamentoDeFotos;
     }
 
     @Transactional
@@ -44,10 +48,10 @@ public class JornadaService {
         validarKm(veiculo, request.km());
 
         Jornada jornada = new Jornada(usuario, veiculo, request.objetivo());
-        jornada.registrar(TipoRegistro.RETIRADA, request.km(), null, null);
+        jornada.registrar(TipoRegistro.RETIRADA, request.km(), null, null, null);
         veiculo.iniciarUso(request.km());
 
-        return JornadaResponse.de(jornadaRepository.save(jornada));
+        return responder(jornadaRepository.save(jornada));
     }
 
     @Transactional
@@ -66,10 +70,18 @@ public class JornadaService {
             throw new RegraDeNegocioException("A localização é obrigatória no registro " + tipo);
         }
 
-        jornada.registrar(tipo, request.km(), request.latitude(), request.longitude());
+        if (tipo.exigeFoto() && !request.temFoto()) {
+            throw new RegraDeNegocioException("A foto do hodômetro é obrigatória no registro " + tipo);
+        }
+
+        String fotoChave = request.temFoto()
+                ? armazenamentoDeFotos.enviar("jornada-" + jornada.getId(), request.foto())
+                : null;
+
+        jornada.registrar(tipo, request.km(), request.latitude(), request.longitude(), fotoChave);
         jornada.getVeiculo().registrarKm(request.km());
 
-        return JornadaResponse.de(jornada);
+        return responder(jornada);
     }
 
     @Transactional
@@ -79,16 +91,20 @@ public class JornadaService {
         validarSequencia(jornada, TipoRegistro.DEVOLUCAO);
         validarKm(jornada.getVeiculo(), request.km());
 
-        jornada.registrar(TipoRegistro.DEVOLUCAO, request.km(), null, null);
+        jornada.registrar(TipoRegistro.DEVOLUCAO, request.km(), null, null, null);
         jornada.encerrar(request.ocorrencia());
         jornada.getVeiculo().liberar(request.km());
 
-        return JornadaResponse.de(jornada);
+        return responder(jornada);
     }
 
     @Transactional(readOnly = true)
     public JornadaResponse buscarAtual(Long usuarioId) {
-        return JornadaResponse.de(buscarJornadaAberta(usuarioId));
+        return responder(buscarJornadaAberta(usuarioId));
+    }
+
+    private JornadaResponse responder(Jornada jornada) {
+        return JornadaResponse.de(jornada, armazenamentoDeFotos::gerarLinkTemporario);
     }
 
     private void validarSequencia(Jornada jornada, TipoRegistro proximo) {

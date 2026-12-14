@@ -17,6 +17,10 @@ public enum TipoRegistro {
         return this == CHEGADA_CASA || this == SAIDA_CASA;
     }
 
+    public boolean exigeFoto() {
+        return this == CHEGADA_CASA || this == SAIDA_CASA;
+    }
+
     private Set<TipoRegistro> proximosPermitidos() {
         return switch (this) {
             case RETIRADA -> Set.of(CHEGADA_CASA, CHEGADA_EMPRESA, DEVOLUCAO);

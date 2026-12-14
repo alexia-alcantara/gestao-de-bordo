@@ -1,5 +1,6 @@
 package br.com.gestaodebordo.api.jornada;
 
+import br.com.gestaodebordo.api.compartilhado.armazenamento.ArmazenamentoDeFotos;
 import br.com.gestaodebordo.api.compartilhado.erro.RegraDeNegocioException;
 import br.com.gestaodebordo.api.jornada.dto.DevolucaoRequest;
 import br.com.gestaodebordo.api.jornada.dto.JornadaResponse;
@@ -16,7 +17,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockMultipartFile;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -41,11 +44,18 @@ class JornadaServiceTest {
     @Mock
     private VeiculoRepository veiculoRepository;
 
+    @Mock
+    private ArmazenamentoDeFotos armazenamentoDeFotos;
+
     @InjectMocks
     private JornadaService jornadaService;
 
     private final Usuario tecnico = new Usuario("Marcos Lima", "marcos.lima@empresa.com", PerfilUsuario.TECNICO, "hash");
     private final Veiculo corolla = new Veiculo("SPF7H23", "Corolla Flex", 48820);
+    private final BigDecimal latitude = new BigDecimal("-19.916681");
+    private final BigDecimal longitude = new BigDecimal("-43.934493");
+    private final MockMultipartFile fotoDoPainel =
+            new MockMultipartFile("foto", "painel.jpg", "image/jpeg", new byte[]{1, 2, 3});
 
     @Test
     void deveRetirarVeiculoDisponivel() {
@@ -97,7 +107,7 @@ class JornadaServiceTest {
     @Test
     void deveExigirLocalizacaoNaChegadaEmCasa() {
         prepararJornadaAberta();
-        RegistroRequest semLocalizacao = new RegistroRequest(TipoRegistro.CHEGADA_CASA, 48870, null, null);
+        RegistroRequest semLocalizacao = new RegistroRequest(TipoRegistro.CHEGADA_CASA, 48870, null, null, fotoDoPainel);
 
         assertThatThrownBy(() -> jornadaService.registrar(ID_TECNICO, semLocalizacao))
                 .isInstanceOf(RegraDeNegocioException.class)
@@ -105,9 +115,35 @@ class JornadaServiceTest {
     }
 
     @Test
+    void deveExigirFotoNaChegadaEmCasa() {
+        prepararJornadaAberta();
+        RegistroRequest chegadaEmCasa = new RegistroRequest(TipoRegistro.CHEGADA_CASA, 48870, latitude, longitude, null);
+
+        assertThatThrownBy(() -> jornadaService.registrar(ID_TECNICO, chegadaEmCasa))
+                .isInstanceOf(RegraDeNegocioException.class)
+                .hasMessage("A foto do hodômetro é obrigatória no registro CHEGADA_CASA");
+
+        verify(armazenamentoDeFotos, never()).enviar(any(), any());
+    }
+
+    @Test
+    void deveEnviarFotoDaChegadaEmCasaEDevolverOLink() {
+        prepararJornadaAberta();
+        when(armazenamentoDeFotos.enviar(any(), any())).thenReturn("jornada-1/painel.jpg");
+        when(armazenamentoDeFotos.gerarLinkTemporario("jornada-1/painel.jpg")).thenReturn("http://localhost:9000/link-temporario");
+        RegistroRequest chegadaEmCasa = new RegistroRequest(TipoRegistro.CHEGADA_CASA, 48870, latitude, longitude, fotoDoPainel);
+
+        JornadaResponse jornada = jornadaService.registrar(ID_TECNICO, chegadaEmCasa);
+
+        assertThat(jornada.registros()).hasSize(2);
+        assertThat(jornada.registros().getLast().fotoUrl()).isEqualTo("http://localhost:9000/link-temporario");
+        assertThat(corolla.getKmAtual()).isEqualTo(48870);
+    }
+
+    @Test
     void naoDevePermitirSaidaDeCasaSemChegadaAntes() {
         prepararJornadaAberta();
-        RegistroRequest saidaDeCasa = new RegistroRequest(TipoRegistro.SAIDA_CASA, 48870, null, null);
+        RegistroRequest saidaDeCasa = new RegistroRequest(TipoRegistro.SAIDA_CASA, 48870, null, null, null);
 
         assertThatThrownBy(() -> jornadaService.registrar(ID_TECNICO, saidaDeCasa))
                 .isInstanceOf(RegraDeNegocioException.class)
@@ -134,7 +170,7 @@ class JornadaServiceTest {
 
     private void prepararJornadaAberta() {
         Jornada jornada = new Jornada(tecnico, corolla, "Levar material ao Senai");
-        jornada.registrar(TipoRegistro.RETIRADA, 48850, null, null);
+        jornada.registrar(TipoRegistro.RETIRADA, 48850, null, null, null);
         corolla.iniciarUso(48850);
 
         when(jornadaRepository.findByUsuarioIdAndStatus(ID_TECNICO, StatusJornada.ABERTA)).thenReturn(Optional.of(jornada));

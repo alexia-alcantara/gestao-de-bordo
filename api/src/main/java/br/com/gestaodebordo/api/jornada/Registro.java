@@ -40,18 +40,22 @@ public class Registro {
     @Column(precision = 9, scale = 6)
     private BigDecimal longitude;
 
+    @Column(name = "foto_chave")
+    private String fotoChave;
+
     @Column(name = "registrado_em", nullable = false, updatable = false)
     private OffsetDateTime registradoEm;
 
     protected Registro() {
     }
 
-    Registro(Jornada jornada, TipoRegistro tipo, Integer km, BigDecimal latitude, BigDecimal longitude) {
+    Registro(Jornada jornada, TipoRegistro tipo, Integer km, BigDecimal latitude, BigDecimal longitude, String fotoChave) {
         this.jornada = jornada;
         this.tipo = tipo;
         this.km = km;
         this.latitude = latitude;
         this.longitude = longitude;
+        this.fotoChave = fotoChave;
         this.registradoEm = OffsetDateTime.now();
     }
 
@@ -73,6 +77,10 @@ public class Registro {
 
     public BigDecimal getLongitude() {
         return longitude;
+    }
+
+    public String getFotoChave() {
+        return fotoChave;
     }
 
     public OffsetDateTime getRegistradoEm() {
