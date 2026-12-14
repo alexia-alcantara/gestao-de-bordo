@@ -8,6 +8,7 @@ responsabilidade em papel para uso de carros corporativos.
   RustFS (S3) para fotos, Swagger em http://localhost:8080/swagger-ui.html
 - `app/` — Flutter 3.38, flutter_bloc (Cubit), Dio com interceptor do token, flutter_secure_storage
 - `docker-compose.yml` — PostgreSQL (5432) e RustFS (9000 API, 9001 painel)
+- `docs/design.md` — referência visual das telas do app (azul #0B4DA2, sem marca de terceiros); seguir ao criar telas
 
 ## Organização
 - API por funcionalidade: `veiculo/`, `usuario/`, `jornada/`, `auth/`, `compartilhado/` (config, erro, armazenamento)
