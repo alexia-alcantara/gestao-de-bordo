@@ -25,10 +25,11 @@ responsabilidade em papel para uso de carros corporativos.
 Existem só no banco local. Para criar o primeiro gestor, ver "Como rodar" no README.
 
 ## Andamento
-Fases 1 a 4 prontas na API (CRUD, login/perfis, jornada, foto do hodômetro).
-Fase 5 (app Flutter) em andamento. Prontos: login, aviso flutuante (`core/ui/aviso.dart`), tema
-(`core/ui/tema.dart`), tela inicial com a jornada atual (`InicioCubit`), camada de dados da jornada
-(`features/jornada/data/`) e tela de retirada (`RetiradaPage`).
-Próximo: Jornada do Veículo em linha do tempo (ver `docs/design.md`), registros de chegada/saída de
-casa com foto e GPS (`image_picker`, `geolocator`), chegada na empresa e devolução.
+Fases 1 a 5 prontas. API: CRUD, login/perfis, jornada, foto do hodômetro e histórico paginado
+(`GET /jornadas`, com N+1 resolvido). App: login, início com a linha do tempo da jornada, registros
+com foto e GPS, devolução, histórico com abas por perfil, veículos com cadastro/edição (gestor) e
+barra de navegação inferior.
+Demonstração no celular via Cloudflare Tunnel; variáveis de ambiente (CORS_ORIGENS,
+STORAGE_ENDPOINT, JWT_SECRET) ficam na configuração do IntelliJ, nunca no código.
+Próximo: migration com o gestor inicial e deploy (Render ou AWS) — fase 6.
 Tarefas no Notion: página "Diário de Bordo — App de Controle de Frota".
