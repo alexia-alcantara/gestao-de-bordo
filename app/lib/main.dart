@@ -10,6 +10,7 @@ import 'features/auth/data/auth_repository.dart';
 import 'features/auth/presentation/login_page.dart';
 import 'features/inicio/presentation/inicio_page.dart';
 import 'features/jornada/data/jornada_repository.dart';
+import 'features/veiculos/data/veiculo_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,6 +19,7 @@ Future<void> main() async {
   final apiClient = ApiClient(tokenStorage);
   final authRepository = AuthRepository(apiClient, tokenStorage);
   final jornadaRepository = JornadaRepository(apiClient);
+  final veiculoRepository = VeiculoRepository(apiClient);
   final estaLogado = await authRepository.estaLogado();
 
   runApp(
@@ -25,6 +27,7 @@ Future<void> main() async {
       apiClient: apiClient,
       authRepository: authRepository,
       jornadaRepository: jornadaRepository,
+      veiculoRepository: veiculoRepository,
       estaLogado: estaLogado,
     ),
   );
@@ -36,12 +39,14 @@ class GestaoDeBordoApp extends StatefulWidget {
     required this.apiClient,
     required this.authRepository,
     required this.jornadaRepository,
+    required this.veiculoRepository,
     required this.estaLogado,
   });
 
   final ApiClient apiClient;
   final AuthRepository authRepository;
   final JornadaRepository jornadaRepository;
+  final VeiculoRepository veiculoRepository;
   final bool estaLogado;
 
   @override
@@ -73,6 +78,7 @@ class _GestaoDeBordoAppState extends State<GestaoDeBordoApp> {
         RepositoryProvider.value(value: widget.apiClient),
         RepositoryProvider.value(value: widget.authRepository),
         RepositoryProvider.value(value: widget.jornadaRepository),
+        RepositoryProvider.value(value: widget.veiculoRepository),
       ],
       child: MaterialApp(
         title: 'Diário de Bordo',

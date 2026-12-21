@@ -6,6 +6,7 @@ import '../../../core/ui/aviso.dart';
 import '../../../core/ui/erro_ao_carregar.dart';
 import '../cubit/retirada_cubit.dart';
 import '../cubit/retirada_state.dart';
+import '../../veiculos/data/veiculo_repository.dart';
 import '../data/jornada_repository.dart';
 import '../data/veiculo.dart';
 import 'widgets/cartao_do_veiculo.dart';
@@ -18,7 +19,8 @@ class RetiradaPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => RetiradaCubit(context.read<JornadaRepository>())..carregarVeiculos(),
+      create: (context) =>
+          RetiradaCubit(context.read<JornadaRepository>(), context.read<VeiculoRepository>())..carregarVeiculos(),
       child: const _RetiradaView(),
     );
   }

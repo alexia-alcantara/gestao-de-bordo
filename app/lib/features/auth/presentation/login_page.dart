@@ -10,7 +10,8 @@ import '../data/auth_repository.dart';
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
 
-  static Route<void> rota() => MaterialPageRoute(builder: (_) => const LoginPage());
+  static Route<void> rota() =>
+      MaterialPageRoute(builder: (_) => const LoginPage());
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +33,7 @@ class _LoginViewState extends State<_LoginView> {
   final _formulario = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _senha = TextEditingController();
+  bool _senhaVisivel = false;
 
   @override
   void dispose() {
@@ -78,12 +80,17 @@ class _LoginViewState extends State<_LoginView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Icon(Icons.directions_car_filled_outlined, size: 72, color: cores.primary),
+                        Icon(
+                          Icons.directions_car_filled_outlined,
+                          size: 72,
+                          color: cores.primary,
+                        ),
                         const SizedBox(height: 16),
                         Text(
                           'Diário de Bordo',
                           textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                          style: Theme.of(context).textTheme.headlineMedium
+                              ?.copyWith(
                                 color: cores.primary,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -104,19 +111,36 @@ class _LoginViewState extends State<_LoginView> {
                             prefixIcon: Icon(Icons.mail_outline),
                           ),
                           validator: (valor) =>
-                              (valor == null || valor.trim().isEmpty) ? 'Informe o e-mail' : null,
+                              (valor == null || valor.trim().isEmpty)
+                              ? 'Informe o e-mail'
+                              : null,
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: _senha,
                           enabled: !carregando,
-                          obscureText: true,
+                          obscureText: !_senhaVisivel,
                           autofillHints: const [AutofillHints.password],
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: 'Senha',
-                            prefixIcon: Icon(Icons.lock_outline),
+                            prefixIcon: const Icon(Icons.lock_outline),
+                            suffixIcon: IconButton(
+                              tooltip: _senhaVisivel
+                                  ? 'Ocultar senha'
+                                  : 'Mostrar senha',
+                              icon: Icon(
+                                _senhaVisivel
+                                    ? Icons.visibility_off_outlined
+                                    : Icons.visibility_outlined,
+                              ),
+                              onPressed: () => setState(
+                                () => _senhaVisivel = !_senhaVisivel,
+                              ),
+                            ),
                           ),
-                          validator: (valor) => (valor == null || valor.isEmpty) ? 'Informe a senha' : null,
+                          validator: (valor) => (valor == null || valor.isEmpty)
+                              ? 'Informe a senha'
+                              : null,
                           onFieldSubmitted: (_) => _entrar(),
                         ),
                         const SizedBox(height: 24),
@@ -125,7 +149,9 @@ class _LoginViewState extends State<_LoginView> {
                           child: carregando
                               ? const SizedBox.square(
                                   dimension: 22,
-                                  child: CircularProgressIndicator(strokeWidth: 2.5),
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                  ),
                                 )
                               : const Text('Entrar'),
                         ),

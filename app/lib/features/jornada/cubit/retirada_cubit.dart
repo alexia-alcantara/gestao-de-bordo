@@ -2,20 +2,22 @@ import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/api/mensagem_da_api.dart';
+import '../../veiculos/data/veiculo_repository.dart';
 import '../data/jornada_repository.dart';
 import '../data/veiculo.dart';
 import 'retirada_state.dart';
 
 class RetiradaCubit extends Cubit<RetiradaState> {
-  RetiradaCubit(this._jornadaRepository) : super(const RetiradaCarregando());
+  RetiradaCubit(this._jornadaRepository, this._veiculoRepository) : super(const RetiradaCarregando());
 
   final JornadaRepository _jornadaRepository;
+  final VeiculoRepository _veiculoRepository;
 
   Future<void> carregarVeiculos() async {
     emit(const RetiradaCarregando());
 
     try {
-      final veiculos = await _jornadaRepository.listarVeiculos();
+      final veiculos = await _veiculoRepository.listar();
       emit(RetiradaPronta(veiculos: veiculos.where((veiculo) => veiculo.estaDisponivel).toList()));
     } on DioException catch (erro) {
       emit(RetiradaErroAoCarregar(erro.mensagemDaApi));

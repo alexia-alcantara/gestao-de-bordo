@@ -4,7 +4,6 @@ import 'package:dio/dio.dart';
 
 import '../../../core/api/api_client.dart';
 import 'jornada.dart';
-import 'veiculo.dart';
 import 'jornada_resumo.dart';
 
 class FotoDoHodometro {
@@ -33,19 +32,13 @@ class JornadaRepository {
     }
   }
 
-    Future<PaginaDeJornadas> listar({required bool todas, required int pagina}) async {
+  Future<PaginaDeJornadas> listar({required bool todas, required int pagina}) async {
     final resposta = await _dio.get<Map<String, dynamic>>(
       '/jornadas',
       queryParameters: {'todas': todas, 'page': pagina, 'size': 10},
     );
 
     return PaginaDeJornadas.daApi(resposta.data!);
-  }
-
-  Future<List<Veiculo>> listarVeiculos() async {
-    final resposta = await _dio.get<List<dynamic>>('/veiculos');
-
-    return resposta.data!.map((veiculo) => Veiculo.daApi(veiculo as Map<String, dynamic>)).toList();
   }
 
   Future<Jornada> retirar({

@@ -13,6 +13,7 @@ import 'widgets/cartao_da_jornada.dart';
 import 'widgets/sem_jornada.dart';
 import '../../jornada/presentation/registro_page.dart';
 import '../../historico/presentation/historico_page.dart';
+import '../../veiculos/presentation/veiculos_page.dart';
 
 class InicioPage extends StatelessWidget {
   const InicioPage({super.key});
@@ -51,6 +52,15 @@ class _InicioView extends StatelessWidget {
     Navigator.of(context).push(HistoricoPage.rota(ehGestor: ehGestor));
   }
 
+  Future<void> _abrirVeiculos(BuildContext context) async {
+    final ehGestor = await context
+        .read<AuthRepository>()
+        .usuarioLogadoEhGestor();
+
+    if (!context.mounted) return;
+    Navigator.of(context).push(VeiculosPage.rota(ehGestor: ehGestor));
+  }
+
   Future<void> _retirar(BuildContext context) async {
     final retirou = await Navigator.of(context).push(RetiradaPage.rota());
 
@@ -79,6 +89,11 @@ class _InicioView extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Diário de Bordo'),
         actions: [
+          IconButton(
+            tooltip: 'Veículos',
+            icon: const Icon(Icons.directions_car_outlined),
+            onPressed: () => _abrirVeiculos(context),
+          ),
           IconButton(
             tooltip: 'Histórico',
             icon: const Icon(Icons.history),
