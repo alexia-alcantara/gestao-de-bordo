@@ -13,9 +13,6 @@ class HistoricoPage extends StatelessWidget {
 
   final bool ehGestor;
 
-  static Route<void> rota({required bool ehGestor}) =>
-      MaterialPageRoute(builder: (_) => HistoricoPage(ehGestor: ehGestor));
-
   @override
   Widget build(BuildContext context) {
     if (!ehGestor) {

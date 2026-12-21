@@ -8,8 +8,8 @@ import 'core/armazenamento/token_storage.dart';
 import 'core/ui/tema.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/presentation/login_page.dart';
-import 'features/inicio/presentation/inicio_page.dart';
 import 'features/jornada/data/jornada_repository.dart';
+import 'features/principal/presentation/principal_page.dart';
 import 'features/veiculos/data/veiculo_repository.dart';
 
 Future<void> main() async {
@@ -85,7 +85,7 @@ class _GestaoDeBordoAppState extends State<GestaoDeBordoApp> {
         navigatorKey: _navegador,
         debugShowCheckedModeBanner: false,
         theme: TemaDoApp.claro,
-        home: widget.estaLogado ? const InicioPage() : const LoginPage(),
+        home: widget.estaLogado ? const PrincipalPage() : const LoginPage(),
       ),
     );
   }

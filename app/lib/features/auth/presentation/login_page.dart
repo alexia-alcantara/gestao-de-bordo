@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/ui/aviso.dart';
-import '../../inicio/presentation/inicio_page.dart';
+import '../../principal/presentation/principal_page.dart';
 import '../cubit/login_cubit.dart';
 import '../cubit/login_state.dart';
 import '../data/auth_repository.dart';
@@ -51,7 +51,7 @@ class _LoginViewState extends State<_LoginView> {
   void _reagirAoLogin(BuildContext context, LoginState estado) {
     switch (estado) {
       case LoginSucesso():
-        Navigator.of(context).pushReplacement(InicioPage.rota());
+                Navigator.of(context).pushReplacement(PrincipalPage.rota());
       case LoginErro(:final mensagem):
         Aviso.erro(context, mensagem);
       case LoginInicial() || LoginCarregando():

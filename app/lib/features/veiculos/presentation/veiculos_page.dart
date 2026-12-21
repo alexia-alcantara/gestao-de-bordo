@@ -14,9 +14,6 @@ class VeiculosPage extends StatelessWidget {
 
   final bool ehGestor;
 
-  static Route<void> rota({required bool ehGestor}) =>
-      MaterialPageRoute(builder: (_) => VeiculosPage(ehGestor: ehGestor));
-
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
