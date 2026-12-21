@@ -27,6 +27,9 @@ responsabilidade em papel para uso de carros corporativos.
 
 ## Andamento
 Fases 1 a 4 prontas na API (CRUD, login/perfis, jornada, foto do hodômetro).
-Fase 5 (app Flutter) em andamento: login e tela inicial prontos.
-Próximo: componente de aviso `app/lib/core/ui/aviso.dart`, depois as telas da jornada.
+Fase 5 (app Flutter) em andamento. Prontos: login, aviso flutuante (`core/ui/aviso.dart`), tema
+(`core/ui/tema.dart`), tela inicial com a jornada atual (`InicioCubit`), camada de dados da jornada
+(`features/jornada/data/`) e tela de retirada (`RetiradaPage`).
+Próximo: Jornada do Veículo em linha do tempo (ver `docs/design.md`), registros de chegada/saída de
+casa com foto e GPS (`image_picker`, `geolocator`), chegada na empresa e devolução.
 Tarefas no Notion: página "Diário de Bordo — App de Controle de Frota".
