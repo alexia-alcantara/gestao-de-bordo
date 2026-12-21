@@ -180,19 +180,14 @@ O Flyway cria as tabelas na primeira execução. A API sobe em `http://localhost
 
 ### 3. Primeiro gestor
 
-O cadastro de usuários é restrito a gestores, então o primeiro precisa ser criado direto no banco:
+O cadastro de usuários é restrito a gestores. Para o primeiro acesso, defina estas variáveis de ambiente antes de iniciar a API:
 
-```bash
-docker exec -it gestao-de-bordo-db psql -U gestao -d gestao_de_bordo
-```
+| Variável | Exemplo |
+|---|---|
+| `GESTOR_INICIAL_EMAIL` | `gestor@demo.com` |
+| `GESTOR_INICIAL_SENHA` | uma senha forte |
 
-```sql
-INSERT INTO usuario (nome, email, perfil, senha_hash)
-VALUES ('Gestor Demo', 'gestor@demo.com', 'GESTOR',
-        '$2b$10$KKVtEbf8skZQ.9EroJvAK.hjERVIx5nkiAEVjb9pichsyO/r3gsWa');
-```
-
-Login: `gestor@demo.com` / `Troque@123`. Com ele, os outros usuários são cadastrados pelo Swagger (`POST /usuarios`).
+Ao iniciar, a API cria esse gestor **somente se ainda não existir nenhum**. A senha é guardada com BCrypt e nunca fica no código. Com esse login, os outros usuários são cadastrados pelo Swagger (`POST /usuarios`).
 
 ### 4. App
 
@@ -225,6 +220,7 @@ Todas têm valores padrão para desenvolvimento (veja `.env.example`). Em produ�
 | `JWT_SECRET` | Chave que assina os tokens |
 | `STORAGE_ENDPOINT`, `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY` | Storage S3 das fotos |
 | `CORS_ORIGENS` | Endereços autorizados a chamar a API pelo navegador |
+| `GESTOR_INICIAL_EMAIL`, `GESTOR_INICIAL_SENHA` | Primeiro gestor, criado só com o banco sem gestores |
 
 ## Próximos passos
 
