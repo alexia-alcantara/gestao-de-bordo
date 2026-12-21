@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/ui/formatos.dart';
+import '../../../../core/ui/tema.dart';
 import '../../../jornada/data/jornada.dart';
+import 'linha_do_tempo.dart';
 
 class CartaoDaJornada extends StatelessWidget {
   const CartaoDaJornada({super.key, required this.jornada, required this.aoRegistrar});
@@ -10,38 +13,22 @@ class CartaoDaJornada extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cores = Theme.of(context).colorScheme;
     final textos = Theme.of(context).textTheme;
-    final ultimo = jornada.ultimoRegistro;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Card.filled(
-          color: cores.primaryContainer,
+        _ResumoDaJornada(jornada: jornada),
+        const SizedBox(height: 16),
+        Card(
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    Icon(Icons.directions_car_filled, color: cores.onPrimaryContainer),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(jornada.modelo, style: textos.titleLarge?.copyWith(color: cores.onPrimaryContainer)),
-                    ),
-                    Chip(label: Text(jornada.placa)),
-                  ],
-                ),
+                Text('Jornada do veículo', style: textos.titleMedium),
                 const SizedBox(height: 16),
-                _Informacao(icone: Icons.flag_outlined, texto: jornada.objetivo),
-                _Informacao(icone: Icons.schedule, texto: 'Retirado ${_quando(jornada.iniciadaEm)}'),
-                _Informacao(icone: Icons.speed, texto: '${jornada.kmAtual} km'),
-                _Informacao(
-                  icone: Icons.history,
-                  texto: 'Último registro: ${ultimo.tipo.descricao} ${_quando(ultimo.registradoEm)}',
-                ),
+                LinhaDoTempo(jornada: jornada),
               ],
             ),
           ),
@@ -56,39 +43,74 @@ class CartaoDaJornada extends StatelessWidget {
       ],
     );
   }
-
-   static String _quando(DateTime data) {
-    final local = data.toLocal();
-    final agora = DateTime.now();
-    String doisDigitos(int valor) => valor.toString().padLeft(2, '0');
-
-    final horario = '${doisDigitos(local.hour)}:${doisDigitos(local.minute)}';
-    final ehHoje = local.year == agora.year && local.month == agora.month && local.day == agora.day;
-
-    if (ehHoje) return 'hoje às $horario';
-    return 'em ${doisDigitos(local.day)}/${doisDigitos(local.month)} às $horario';
-  }
 }
 
-class _Informacao extends StatelessWidget {
-  const _Informacao({required this.icone, required this.texto});
+class _ResumoDaJornada extends StatelessWidget {
+  const _ResumoDaJornada({required this.jornada});
 
-  final IconData icone;
-  final String texto;
+  final Jornada jornada;
 
   @override
   Widget build(BuildContext context) {
-    final cor = Theme.of(context).colorScheme.onPrimaryContainer;
+    final cores = Theme.of(context).colorScheme;
+    final textos = Theme.of(context).textTheme;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const _SeloEmAndamento(),
+            const SizedBox(height: 16),
+            Text(jornada.placa, style: textos.headlineMedium?.copyWith(fontWeight: FontWeight.bold)),
+            Text(jornada.modelo, style: textos.bodyLarge?.copyWith(color: cores.onSurfaceVariant)),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: cores.primaryContainer, borderRadius: BorderRadius.circular(12)),
+              child: Row(
+                children: [
+                  Icon(Icons.key_outlined, size: 20, color: cores.onPrimaryContainer),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Retirada ${jornada.iniciadaEm.quando} por ${jornada.motorista}',
+                      style: TextStyle(color: cores.onPrimaryContainer),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Icon(Icons.flag_outlined, size: 20, color: cores.onSurfaceVariant),
+                const SizedBox(width: 8),
+                Expanded(child: Text(jornada.objetivo)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SeloEmAndamento extends StatelessWidget {
+  const _SeloEmAndamento();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: const BoxDecoration(color: CoresDoApp.sucessoClaro, borderRadius: BorderRadius.all(Radius.circular(20))),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icone, size: 18, color: cor),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(texto, style: TextStyle(color: cor)),
-          ),
+          Icon(Icons.directions_car_filled, size: 18, color: CoresDoApp.sucesso),
+          SizedBox(width: 6),
+          Text('Viagem em andamento', style: TextStyle(color: CoresDoApp.sucesso, fontWeight: FontWeight.w600)),
         ],
       ),
     );
