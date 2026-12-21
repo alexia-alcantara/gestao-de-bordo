@@ -36,6 +36,11 @@ public class TratadorDeErros {
         return responder(HttpStatus.UNAUTHORIZED, erro.getMessage());
     }
 
+    @ExceptionHandler(AcessoNegadoException.class)
+    public ResponseEntity<ErroResponse> tratarAcessoNegado(AcessoNegadoException erro) {
+        return responder(HttpStatus.FORBIDDEN, erro.getMessage());
+    }
+
     private ResponseEntity<ErroResponse> responder(HttpStatus status, String mensagem) {
         return ResponseEntity.status(status).body(ErroResponse.de(status.value(), mensagem));
     }

@@ -19,6 +19,15 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
 
+import br.com.gestaodebordo.api.compartilhado.erro.AcessoNegadoException;
+import br.com.gestaodebordo.api.jornada.dto.JornadaResumoResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+
+import java.util.List;
+
 import java.math.BigDecimal;
 import java.util.Optional;
 
@@ -34,6 +43,9 @@ class JornadaServiceTest {
 
     private static final Long ID_TECNICO = 1L;
     private static final Long ID_COROLLA = 1L;
+
+    private static final Long ID_GESTOR = 2L;
+    private static final Pageable PRIMEIRA_PAGINA = PageRequest.of(0, 10);
 
     @Mock
     private JornadaRepository jornadaRepository;
@@ -161,6 +173,38 @@ class JornadaServiceTest {
         assertThat(jornada.encerradaEm()).isNotNull();
         assertThat(corolla.getStatus()).isEqualTo(StatusVeiculo.DISPONIVEL);
         assertThat(corolla.getKmAtual()).isEqualTo(48915);
+    }
+
+    @Test
+    void tecnicoNaoDeveVerJornadasDeTodos() {
+        assertThatThrownBy(() -> jornadaService.listar(ID_TECNICO, PerfilUsuario.TECNICO, true, PRIMEIRA_PAGINA))
+                .isInstanceOf(AcessoNegadoException.class);
+
+        verify(jornadaRepository, never()).findAll(any(Pageable.class));
+    }
+
+    @Test
+    void deveListarSoAsJornadasDoProprioUsuario() {
+        when(jornadaRepository.findByUsuarioId(ID_TECNICO, PRIMEIRA_PAGINA)).thenReturn(Page.empty());
+
+        jornadaService.listar(ID_TECNICO, PerfilUsuario.TECNICO, false, PRIMEIRA_PAGINA);
+
+        verify(jornadaRepository).findByUsuarioId(ID_TECNICO, PRIMEIRA_PAGINA);
+        verify(jornadaRepository, never()).findAll(any(Pageable.class));
+    }
+
+    @Test
+    void gestorDeveVerJornadasDeTodosComKmPercorrido() {
+        Jornada jornada = new Jornada(tecnico, corolla, "Visita técnica");
+        jornada.registrar(TipoRegistro.RETIRADA, 48850, null, null, null);
+        jornada.registrar(TipoRegistro.CHEGADA_EMPRESA, 48900, null, null, null);
+        when(jornadaRepository.findAll(PRIMEIRA_PAGINA)).thenReturn(new PageImpl<>(List.of(jornada)));
+
+        Page<JornadaResumoResponse> jornadas = jornadaService.listar(ID_GESTOR, PerfilUsuario.GESTOR, true, PRIMEIRA_PAGINA);
+
+        assertThat(jornadas.getContent()).hasSize(1);
+        assertThat(jornadas.getContent().getFirst().motorista()).isEqualTo("Marcos Lima");
+        assertThat(jornadas.getContent().getFirst().kmPercorrido()).isEqualTo(50);
     }
 
     private void prepararRetirada() {

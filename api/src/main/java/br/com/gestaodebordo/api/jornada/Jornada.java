@@ -16,6 +16,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.BatchSize;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -59,6 +60,7 @@ public class Jornada {
 
     @OneToMany(mappedBy = "jornada", cascade = CascadeType.ALL)
     @OrderBy("registradoEm")
+    @BatchSize(size = 20)
     private List<Registro> registros = new ArrayList<>();
 
     protected Jornada() {
@@ -90,6 +92,10 @@ public class Jornada {
 
     public Registro ultimoRegistro() {
         return registros.getLast();
+    }
+
+    public int kmPercorrido() {
+        return ultimoRegistro().getKm() - registros.getFirst().getKm();
     }
 
     public Long getId() {

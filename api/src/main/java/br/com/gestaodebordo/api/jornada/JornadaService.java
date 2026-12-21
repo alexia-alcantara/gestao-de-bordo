@@ -13,6 +13,11 @@ import br.com.gestaodebordo.api.veiculo.Veiculo;
 import br.com.gestaodebordo.api.veiculo.VeiculoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import br.com.gestaodebordo.api.compartilhado.erro.AcessoNegadoException;
+import br.com.gestaodebordo.api.jornada.dto.JornadaResumoResponse;
+import br.com.gestaodebordo.api.usuario.PerfilUsuario;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @Service
 public class JornadaService {
@@ -101,6 +106,19 @@ public class JornadaService {
     @Transactional(readOnly = true)
     public JornadaResponse buscarAtual(Long usuarioId) {
         return responder(buscarJornadaAberta(usuarioId));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<JornadaResumoResponse> listar(Long usuarioId, PerfilUsuario perfil, boolean todas, Pageable pagina) {
+        if (todas && perfil != PerfilUsuario.GESTOR) {
+            throw new AcessoNegadoException("Apenas gestores podem ver as jornadas de todos");
+        }
+
+        Page<Jornada> jornadas = todas
+                ? jornadaRepository.findAll(pagina)
+                : jornadaRepository.findByUsuarioId(usuarioId, pagina);
+
+        return jornadas.map(JornadaResumoResponse::de);
     }
 
     private JornadaResponse responder(Jornada jornada) {

@@ -15,6 +15,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import br.com.gestaodebordo.api.jornada.dto.JornadaResumoResponse;
+import br.com.gestaodebordo.api.usuario.PerfilUsuario;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedModel;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.net.URI;
 
@@ -33,6 +40,14 @@ public class JornadaController {
                                                    @RequestBody @Valid RetiradaRequest request) {
         JornadaResponse jornada = jornadaService.retirar(usuarioLogado(token), request);
         return ResponseEntity.created(URI.create("/jornadas/" + jornada.id())).body(jornada);
+    }
+
+    @GetMapping
+    public PagedModel<JornadaResumoResponse> listar(
+            @AuthenticationPrincipal Jwt token,
+            @RequestParam(defaultValue = "false") boolean todas,
+            @PageableDefault(size = 10, sort = "iniciadaEm", direction = Sort.Direction.DESC) Pageable pagina) {
+        return new PagedModel<>(jornadaService.listar(usuarioLogado(token), perfilLogado(token), todas, pagina));
     }
 
     @GetMapping("/atual")
@@ -54,5 +69,9 @@ public class JornadaController {
 
     private Long usuarioLogado(Jwt token) {
         return Long.valueOf(token.getSubject());
+    }
+
+    private PerfilUsuario perfilLogado(Jwt token) {
+        return PerfilUsuario.valueOf(token.getClaimAsString("perfil"));
     }
 }
