@@ -22,8 +22,7 @@ responsabilidade em papel para uso de carros corporativos.
 - Antes de criar uma migration, a API deve estar parada (o DevTools reinicia e roda o arquivo vazio)
 
 ## Usuários de teste
-- ana.paula@empresa.com / Troque@123 (GESTOR)
-- marcos.lima@empresa.com / Senha@2026 (TECNICO)
+Existem só no banco local. Para criar o primeiro gestor, ver "Como rodar" no README.
 
 ## Andamento
 Fases 1 a 4 prontas na API (CRUD, login/perfis, jornada, foto do hodômetro).
