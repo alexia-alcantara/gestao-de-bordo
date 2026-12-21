@@ -29,6 +29,13 @@ class AuthRepository {
     return _dadosDoToken(token)['nome'] as String?;
   }
 
+  Future<bool> usuarioLogadoEhGestor() async {
+    final token = await _tokenStorage.ler();
+    if (token == null) return false;
+
+    return _dadosDoToken(token)['perfil'] == 'GESTOR';
+  }
+
   Map<String, dynamic> _dadosDoToken(String token) {
     final dadosCodificados = base64Url.normalize(token.split('.')[1]);
     final dadosEmTexto = utf8.decode(base64Url.decode(dadosCodificados));
