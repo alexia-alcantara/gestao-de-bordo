@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/ui/aviso.dart';
 import '../../../core/ui/erro_ao_carregar.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/presentation/login_page.dart';
@@ -12,6 +11,7 @@ import '../cubit/inicio_cubit.dart';
 import '../cubit/inicio_state.dart';
 import 'widgets/cartao_da_jornada.dart';
 import 'widgets/sem_jornada.dart';
+import '../../jornada/presentation/registro_page.dart';
 
 class InicioPage extends StatelessWidget {
   const InicioPage({super.key});
@@ -45,8 +45,13 @@ class _InicioView extends StatelessWidget {
     }
   }
 
-  void _registrar(BuildContext context, TipoRegistro tipo) {
-    Aviso.informacao(context, 'Registro de ${tipo.descricao.toLowerCase()} vem nas próximas etapas');
+   Future<void> _registrar(BuildContext context, Jornada jornada, TipoRegistro tipo) async {
+
+    final registrou = await Navigator.of(context).push(RegistroPage.rota(jornada: jornada, tipo: tipo));
+
+    if (registrou == true && context.mounted) {
+      context.read<InicioCubit>().carregar();
+    }
   }
 
   @override
@@ -79,7 +84,7 @@ class _InicioView extends StatelessWidget {
                         if (jornada == null)
                           SemJornada(aoRetirar: () => _retirar(context))
                         else
-                          CartaoDaJornada(jornada: jornada, aoRegistrar: (tipo) => _registrar(context, tipo)),
+                          CartaoDaJornada(jornada: jornada, aoRegistrar: (tipo) => _registrar(context, jornada, tipo)),
                       ],
                     ),
                   ),

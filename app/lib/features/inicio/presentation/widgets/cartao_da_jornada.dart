@@ -36,11 +36,11 @@ class CartaoDaJornada extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 _Informacao(icone: Icons.flag_outlined, texto: jornada.objetivo),
-                _Informacao(icone: Icons.schedule, texto: 'Retirado às ${_horario(jornada.iniciadaEm)}'),
+                _Informacao(icone: Icons.schedule, texto: 'Retirado ${_quando(jornada.iniciadaEm)}'),
                 _Informacao(icone: Icons.speed, texto: '${jornada.kmAtual} km'),
                 _Informacao(
                   icone: Icons.history,
-                  texto: 'Último registro: ${ultimo.tipo.descricao} às ${_horario(ultimo.registradoEm)}',
+                  texto: 'Último registro: ${ultimo.tipo.descricao} ${_quando(ultimo.registradoEm)}',
                 ),
               ],
             ),
@@ -57,11 +57,16 @@ class CartaoDaJornada extends StatelessWidget {
     );
   }
 
-  static String _horario(DateTime data) {
+   static String _quando(DateTime data) {
     final local = data.toLocal();
+    final agora = DateTime.now();
     String doisDigitos(int valor) => valor.toString().padLeft(2, '0');
 
-    return '${doisDigitos(local.hour)}:${doisDigitos(local.minute)}';
+    final horario = '${doisDigitos(local.hour)}:${doisDigitos(local.minute)}';
+    final ehHoje = local.year == agora.year && local.month == agora.month && local.day == agora.day;
+
+    if (ehHoje) return 'hoje às $horario';
+    return 'em ${doisDigitos(local.day)}/${doisDigitos(local.month)} às $horario';
   }
 }
 
